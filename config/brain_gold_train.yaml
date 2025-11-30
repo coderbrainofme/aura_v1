@@ -1,0 +1,20 @@
+dataset_path: "data/brain/gold_brain_dataset.parquet"
+target: "win_flag"
+feature_patterns: ["feat__"]
+splits:
+  train_end: "2023-09-30T23:59:59Z"
+  val_end: "2023-12-31T23:59:59Z"
+  test_end: "2024-04-30T23:59:59Z"
+model:
+  type: "mlp"
+  hidden_sizes: [64, 32]
+  dropout: 0.2
+  lr: 0.001
+  weight_decay: 0.0005
+  epochs: 50
+  batch_size: 512
+  patience: 5
+output:
+  onnx: "models/brain_gold.onnx"
+  model: "models/brain_gold.joblib"
+  metadata: "models/brain_gold_meta.json"

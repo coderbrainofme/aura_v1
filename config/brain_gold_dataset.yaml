@@ -1,0 +1,33 @@
+symbol: "XAUUSD"
+timeframes: ["1m", "5m"]
+data_root: "data/raw"
+strategies:
+  - name: rsi_mean_reversion
+    params:
+      rsi_oversold: 30
+      rsi_overbought: 70
+  - name: ict_liquidity_fvg
+    params:
+      min_displacement_vs_atr: 1.2
+      min_fvg_size_ratio: 0.2
+runs:
+  - timeframe: "1m"
+    start: "2023-01-01T00:00:00Z"
+    end: "2023-01-15T00:00:00Z"
+    phases: ["discovery"]
+  - timeframe: "1m"
+    start: "2023-02-01T00:00:00Z"
+    end: "2023-02-10T00:00:00Z"
+    phases: ["clinical"]
+    chaos_variants: 3
+    seed: 42
+  - timeframe: "5m"
+    start: "2023-01-01T00:00:00Z"
+    end: "2023-01-20T00:00:00Z"
+    phases: ["discovery"]
+output:
+  parquet: "data/brain/gold_brain_dataset.parquet"
+  sample_csv: "data/brain/gold_brain_sample.csv"
+filters:
+  min_rows: 10000
+  max_strategy_dominance: 0.8

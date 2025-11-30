@@ -1,0 +1,19 @@
+2025-11-19 08:45:05 UTC - Stage A2: refactored programmatic decoders into modular engine with schemas/tests.
+2025-11-19 09:00:02 UTC - Stage A3: strategy interface + RSI strategy integrated.
+2025-11-19 09:18:20 UTC - Stage B1: Portfolio + RiskConfig + ATR sizing integrated.
+2025-11-19 09:27:02 UTC - Stage B2: GuardianEngine integrated with backtester/risk.
+2025-11-19 09:46:34 UTC - Stage C1: BacktestConfig + PhaseRunner wired (Discovery/Clinical).
+2025-11-19 17:46:16 UTC - Stage C2: live–backtest reconciliation logging + reconcile_day implemented.
+2025-11-19 18:02:31 UTC - Stage C3: CLI + E2E backtest wired.
+2025-11-19 18:25:22 UTC - Stage D1: AlphaFactory registry + multi-strategy wiring in BacktestEngine.
+2025-11-19 18:32:17 UTC - Stage E: added ICT/Wyckoff/trend/session strategies + registry coverage/tests.
+2025-11-19 18:39:49 UTC - Stage F: Guardian v2 per-strategy tracking + integration/tests.
+2025-11-19 18:47:00 UTC - Stage G: reporting pipeline + CLI result exports + report scripts/tests.
+2025-11-19 18:51:40 UTC - Stage H: paper live loop + safety mode config + daily reconciliation wiring.
+2025-11-19 18:53:29 UTC - Stage I: architecture/strategy/runbook docs added for onboarding.
+2025-11-19 19:28:45 UTC - Brain pipeline: dataset builder + training scripts + advisor module + docs.
+2025-11-19 19:35:07 UTC - Brain dataset generator script + tests in place.
+2025-11-19 19:46:29 UTC - Brain training script added (logistic pipeline + ONNX placeholder).
+2025-11-19 19:50:27 UTC - Brain evaluation script/reporting added.
+2025-11-19 20:03:58 UTC - Brain Advisor integrated into backtest/live loops with mode controls + logs.
+2025-11-20 07:30:21 UTC - GOLD workflow wiring: configs, scripts, CLI, docs complete.

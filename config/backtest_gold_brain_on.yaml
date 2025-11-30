@@ -1,0 +1,49 @@
+symbol: "XAUUSD"
+timeframe: "1m"
+data_root: "/home/anurag/aura_v1/data/raw"
+
+strategies:
+  - name: "rsi_mean_reversion"
+    enabled: true
+    params:
+      rsi_period: 14
+      rsi_oversold: 30
+      rsi_overbought: 70
+      min_rr: 1.5
+      max_hold_bars: 200
+      session_filter: "all"
+
+risk:
+  account_currency: "USD"
+  starting_equity: 100000.0
+  risk_per_trade_pct: 0.25
+  max_daily_drawdown_pct: 3.0
+  max_weekly_drawdown_pct: 8.0
+  max_open_positions: 3
+  max_symbol_exposure_pct: 100.0
+  max_total_exposure_pct: 100.0
+  commission_per_trade: 3.0
+  slippage_bps: 1.5
+
+guardian:
+  max_intraday_drawdown_pct: 3.0
+  max_weekly_drawdown_pct: 8.0
+  max_strategy_drawdown_pct: 10.0
+  max_consecutive_losses: 6
+  cooling_off_minutes: 120
+  max_error_rate: 0.05
+  min_data_quality_score: 0.9
+
+discovery:
+  - start: "2025-07-30T00:00:00Z"
+    end: "2025-09-30T23:59:00Z"
+clinical:
+  - start: "2025-10-01T00:00:00Z"
+    end: "2025-11-07T23:59:00Z"
+    chaos_variants: 3
+    seed: 101
+
+brain:
+  enabled: true
+  mode: "size_bias"
+  model_path: "models/brain_gold.onnx"

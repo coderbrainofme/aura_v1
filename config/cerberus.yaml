@@ -1,0 +1,9 @@
+cerberus:
+  default:
+    max_gap_multiplier: 3
+    price_outlier_warning: 0.10
+    price_outlier_error: 0.20
+  overrides:
+    XAUUSD_1m:
+      max_gap_multiplier: 5
+      price_outlier_error: 0.30

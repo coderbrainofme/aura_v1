@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "aura-v1"  # project name (can be different from package folder)
+version = "0.0.1"
+description = "Project Aura v1 — core engine"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Proprietary" }
+
+# Core deps for S0 spine + ATLAS v1
+dependencies = [
+  "pydantic>=2.7,<3.0",
+  "pyyaml>=6.0,<7.0",
+  "python-dotenv>=1.0,<2.0",
+  "pandas>=2.0,<3.0",
+  "matplotlib>=3.8,<4.0",
+  "tensorflow>=2.15,<3.0",
+  "mplfinance>=0.12.7a0,<0.13", # Added for advanced financial chart rendering
+  "requests>=2.31,<3.0",
+  "typer>=0.9,<1.0",
+]
+
+[project.scripts]
+aura = "aura.cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+# THIS is the important line: tell Hatch what package to ship
+packages = ["aura"]
+
+[tool.hatch.build.targets.sdist]
+include = [
+  "aura",
+  "config",
+  "docs",
+  "V1_SCOPE.md",
+  "README.md",
+]

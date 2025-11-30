@@ -1,0 +1,25 @@
+env: "dev"
+project_name: "Aura_v1"
+
+paths:
+  data_root: "./data"
+  raw_data_dir: "./data/raw"
+  processed_data_dir: "./data/processed"
+  log_dir: "./logs"
+
+backtest:
+  default_symbol: "XAUUSD"
+  default_timeframes: ["1h", "15m"]
+
+engines:
+  helios_engine:
+    risk_on_thresholds:
+      news_sentiment: 0.5
+      interest_rate: 0.025
+      gdp_growth_yoy: 0.02
+      unemployment_rate: 0.05
+    risk_off_thresholds:
+      news_sentiment: -0.5
+      interest_rate: 0.04
+      gdp_growth_yoy: 0.01
+      unemployment_rate: 0.07

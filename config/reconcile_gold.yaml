@@ -1,0 +1,41 @@
+symbol: "XAUUSD"
+timeframe: "1m"
+data_root: "data/raw"
+strategies:
+  - name: "rsi_mean_reversion"
+    params:
+      rsi_oversold: 27
+      rsi_overbought: 73
+  - name: "ict_liquidity_fvg"
+    params:
+      min_displacement_vs_atr: 1.4
+      min_fvg_size_ratio: 0.2
+  - name: "wyckoff_spring_upthrust"
+    params:
+      spring_bias: 1.0
+      upthrust_bias: 1.1
+  - name: "trend_pullback"
+    params:
+      ema_period: 55
+      bias_period: 180
+risk:
+  starting_equity: 50000
+  risk_per_trade_pct: 0.35
+  max_daily_drawdown_pct: 4.0
+  max_open_positions: 3
+  max_symbol_exposure_pct: 250
+  max_total_exposure_pct: 400
+  commission_per_trade: 2.5
+  slippage_bps: 3.0
+guardian:
+  max_intraday_drawdown_pct: 5.0
+  max_strategy_drawdown_pct: 10.0
+  max_consecutive_losses: 5
+  cooling_off_minutes: 60
+  max_strategy_drawdown_pct: 8.0
+  per_strategy_cooling_minutes: 120
+brain:
+  enabled: true
+  mode: "advice"
+  model_path: "models/brain_gold.json"
+  metadata_path: "models/brain_gold_meta.json"

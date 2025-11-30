@@ -1,0 +1,66 @@
+Notes from ChatGPT session (development log)
+-------------------------------------------
+
+- Fixed BBP column usage and ran Clinical Trial v3 (MTF confluence) on H4 validation; results: 5 trades, 40% win rate. Trade log saved to data/processed/XAUUSD/clinical_trial_v3_trade_log.parquet.
+- Added pattern_labeler for rule-based tags (engulfing, stars, pins, tweezers, three-push, NR4/NR7, BB extremes, FVG context) to bootstrap CNN labels.
+- Upgraded VisualCNNEngine to dual-head (embedding + multi-label tags) with multi-view rendering (base candles + indicator overlays), tag thresholding, and rule-tag fallback.
+- Added scripts/build_visual_index.py to slide over feature parquet and store embeddings + tags; test run capped at 200 windows saved to data/processed/XAUUSD/visual_index_v1.parquet.
+- GPU enablement: created .venv311 (pyenv Python 3.11). Installed tensorflow[and-cuda]==2.20.0 successfully; TF sees GPU: [PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')].
+- CUDA init issues persist when running workloads (cuInit CUDA_ERROR_UNKNOWN); operating on CPU for now per plan. LD_LIBRARY_PATH pointed to existing libcudart copies, but GPU still not usable.
+- Goal (pending): build unified multi-timeframe gold dataset (1D/4H/1H/30M/15M/5M/1M) with prefixed columns, and run visual/numeric pipelines on GPU TF.
+- Unified MTF parquet already present at data/processed/XAUUSD/unified_mtf_features.parquet (built by scripts/build_unified_mtf_dataset.py). No additional unification runs.
+- VisualCNNEngine now includes save_chart_image helper to persist rendered views for mentorship/explainability use.
+- CPU visual index run: build_visual_index.py now supports explicit device flag; executed on CPU against unified_mtf_features (4h_ prefix), window=64, stride=4, saved 1,285 rows to data/processed/XAUUSD/visual_index_v2.parquet (random-weight embeddings).
+- Added scripts/run_mock_live_backtest.py: chunked “mock live” MTF confluence simulator (H4 feed + D1 context) using existing clinical-trial logic; writes trades to logs/mock_live_backtest_trades.csv. Current runs on validation data yielded zero trades with the tested parameters.
+- Fixed MacroRegimeEngine alias in macro_regime.py so MasterDecoder initializes; installed pandas-ta/numba deps in .venv311 for feature decoders.
+- Parameterized run_pass_2_strategy_simulation.py with CLI args (features/output/SMA windows) and ran SMA crossover sims on all XAUUSD feature parquets (1d/4h/1h/30m/15m/5m/1m) on CPU:
+  - pass2_1d_trade_log.parquet: 180 trades, win rate ~47.78%
+  - pass2_4h_trade_log.parquet: 881 trades, win rate ~46.88%
+  - pass2_1h_trade_log.parquet: 3,211 trades, win rate ~45.03%
+  - pass2_30m_trade_log.parquet: 3,309 trades, win rate ~43.97%
+  - pass2_15m_trade_log.parquet: 3,080 trades, win rate ~46.30%
+  - pass2_5m_trade_log.parquet: 3,249 trades, win rate ~44.78%
+  - pass2_1m_trade_log.parquet: 3,479 trades, win rate ~44.35%
+- Parameterized run_pass_2_loser_surgery.py (CLI trade-log). Ran loser surgery across all TF trade logs; key preventive filters recurring across TFs:
+  - FVG mitigation flags on ~45-53% of losers (both directions).
+  - BBP extremes: LONG losses often with BBP > 1 (11–15% preventable), SHORT losses often with BBP < 0 (11–17% preventable).
+  - RSI in classic OB/OS zones prevents only ~1–4% of losses.
+- Price action decoder upgraded to add broad pandas-ta set (RSI/BB/MACD/ATR + Stoch, CCI, ADX, MFI, OBV, Keltner, Supertrend) with aliases; feature generation rerun for all XAUUSD TFs (1d/4h/1h/30m/15m/5m/1m) producing enriche
+┌──(.venv311)─(anurag㉿kali)-[~/aura_v1]
+└─$  export LD_LIBRARY_PATH="/home/anurag/aura4light/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/lib:/usr/local/lib/ollama:${LD_LIBRARY_PATH}"
+  source .venv311/bin/activate
+  python - <<'PY'
+  import os, tensorflow as tf
+  print("LD_LIBRARY_PATH", os.environ.get("LD_LIBRARY_PATH"))
+  print("TF", tf.__version__)
+  print("GPUs", tf.config.list_physical_devices("GPU"))
+  PY
+
+heredoc>
+d 57-column parquet files.
+┌──(.venv311)─(anurag㉿kali)-[~/aura_v1]
+└─$  export LD_LIBRARY_PATH="/home/anurag/aura4light/.venv/lib/python3.13/site-packages/nvidia/cuda_runtime/lib:/usr/local/lib/ollama:${LD_LIBRARY_PATH}"
+  source .venv311/bin/activate
+  python - <<'PY'
+  import os, tensorflow as tf
+  print("LD_LIBRARY_PATH", os.environ.get("LD_LIBRARY_PATH"))
+  print("TF", tf.__version__)
+  print("GPUs", tf.config.list_physical_devices("GPU"))
+  PY
+
+heredoc>
+
+- Strategy sim now supports BBP/FVG filters. Filtered runs saved to pass2_<tf>_filtered_trade_log.parquet (win rates: 1d 25%, 4h 42.86%, 1h 50.74%, 30m 41.06%, 15m 47.15%, 5m 41.13%, 1m 50.79%).
+- Brain-like 15m gate (D1 trend + FVG + BBP + SMA) added (scripts/run_brain_gate_15m_sim.py); CPU run produced 5 trades (4W/1L, 80%) logged to logs/brain_gate_15m_trade_log.csv.
+- Re-ran 5m baseline (no filters) on enriched features: 3,249 trades, win ~44.78%, loser surgery (logs/loser_surgery_5m.txt) showed ~51% of losers with opposing FVG and ~12% BBP extremes. Applied BBP+FVG filters: pass2_5m_filtered_trade_log.parquet (141 trades, win ~41.13%); filtered losers lost FVG/BBP violations entirely but sample size shrank heavily.
+- Added soft-gated simulator (SMA crossover with optional BBP/FVG, ADX-conditioned FVG, partial TP). Soft run on 5m with BBP bounds (0.9/-0.1), FVG skip only if ADX<15 logged 1,657 trades, win ~33.19% (file: data/processed/XAUUSD/pass2_5m_soft_trade_log.parquet).
+- Updated 5m soft sim to log full context (ATR/RSI/BBP/FVG/ADX/trend/hour) and relaxed gates (BBP 1.1/-0.05, ADX>12, trend align, session 06–22); new log: data/processed/XAUUSD/pass2_5m_soft_trade_log.parquet with 853 trades, win ~34.11%.
+- Scenario-based loser surgery now works: logs/loser_scenarios_5m_soft.csv shows 1,204 scenario tests across 562 losers; 528 cases (43.85%) would turn into wins under templates (tight SL/TP, bias flip on RSI, bbp fade). Scenario mix counts: tight_sl_tp 562, bias_flip_rsi 562, bbp_fade 80.
+- Added MTF scenario-fix sim (SMA + HTF trend, FVG/BBP/ADX filters, scenario overrides). Latest run produced 42 trades, win ~28.57% (data/processed/XAUUSD/pass2_5m_scenario_fix_trade_log.parquet) but too strict; scenario surgery remains more informative than hardcoding fixes.
+- Captured 200-bar contexts for all 5m soft trades (853) to logs/trade_contexts_5m_soft/ (context_index.csv).
+- Rebuilt loser surgery to keep multiple scenarios per loser (tight SL/TP, bias flip RSI, bbp fade). On the 5m soft log: 651 scenario rows over 562 losers → 197 wins (30.26%). Scenario counts: tight_sl_tp 562, bbp_fade 80, bias_flip_rsi 9.
+- Not-fixable losers: 371 remain; most sit in mid RSI (40–60) and BBP 0–1 (rangey/neutral), often with both FVG flags true (mixed structure). Sample rows show dual FVG flags and neutral momentum; need alternative fixes (e.g., skip dual-FVG, require clear HTF bias, or alternative exit logic).
+- Next actions (queued): expand scenario search per loser (dual-FVG skip, HTF-bias enforcement, alternative exits/trails, session gating) and log every per-loss winning scene; rerun surgery to drive fixable count toward 100% and document mappings in chatgptmods.txt.
+- Added 200-bar context capture for all 5m soft trades to logs/trade_contexts_5m_soft/ (context_index.csv).
+- Added Fib+Supertrend MTF strategy (5m base, bias from H1 supertrend + H4/D1 trend, Fib 38.2–61.8 pullback, ADX>15, FVG skip, session 06–22, partials). Run result: 276 trades, 118 wins, 158 losses, win rate ~42.75% (data/processed/XAUUSD/pass2_5m_fib_supertrend_trade_log.parquet).
+- Added session/killzone labeling (scripts/compute_session_killzone.py) and rebuilt loser surgery to include dual-FVG skip and HTF-bias skip scenarios with context. On 5m soft log with session-enriched features: 987 scenario rows over 562 losers; 197 wins (~20%). Scenario counts: tight_sl_tp 562, dual_fvg_skip 336, bbp_fade 80, bias_flip_rsi 9. Session data not populated in winning rows (source features lacked it at merge time).

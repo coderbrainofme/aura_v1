@@ -1,0 +1,20 @@
+dataset_path: "data/brain/gold_brain_dataset.parquet"
+model_path: "models/brain_gold.json"
+time_segments:
+  - name: "2022"
+    start: "2022-01-01T00:00:00Z"
+    end: "2022-12-31T23:59:59Z"
+  - name: "2023"
+    start: "2023-01-01T00:00:00Z"
+    end: "2023-12-31T23:59:59Z"
+  - name: "2024"
+    start: "2024-01-01T00:00:00Z"
+    end: "2024-04-30T23:59:59Z"
+strategy_min_rows: 200
+chaos_field: "chaos_variant"
+perturbation:
+  noise_std: 0.01
+  sample_size: 2000
+output:
+  json: "reports/brain_gold_eval.json"
+  md: "reports/brain_gold_eval.md"

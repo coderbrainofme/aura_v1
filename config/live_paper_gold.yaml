@@ -1,0 +1,40 @@
+mode: "paper"  # WARNING: live execution is not implemented. Do not change without review.
+symbol: "XAUUSD"
+timeframe: "1m"
+data_root: "data/raw"
+session:
+  start: "07:00"
+  end: "19:00"
+  timezone: "UTC"
+hold_bars: 6
+strategies:
+  - name: rsi_mean_reversion
+    params:
+      rsi_oversold: 30
+      rsi_overbought: 70
+  - name: ict_liquidity_fvg
+    params:
+      min_displacement_vs_atr: 1.4
+      min_fvg_size_ratio: 0.2
+risk:
+  starting_equity: 10000
+  risk_per_trade_pct: 0.5
+  max_daily_drawdown_pct: 5
+  max_open_positions: 3
+  max_symbol_exposure_pct: 50
+  max_total_exposure_pct: 100
+  commission_per_trade: 2.0
+  slippage_bps: 5
+guardian:
+  max_intraday_drawdown_pct: 5
+  max_strategy_drawdown_pct: 10
+  max_consecutive_losses: 5
+  cooling_off_minutes: 60
+  max_strategy_drawdown_pct: 8
+  per_strategy_cooling_minutes: 120
+brain:
+  enabled: true
+  mode: "advice"
+  model_path: "models/brain_gold.json"
+  metadata_path: "models/brain_gold_meta.json"
+  log_path: "logs/brain_stream.jsonl"

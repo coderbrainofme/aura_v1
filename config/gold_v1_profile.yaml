@@ -1,0 +1,81 @@
+# Canonical Gold v1 profile — single source of truth for XAUUSD
+
+symbol: "XAUUSD"
+timeframe: "1m"          # main execution timeframe
+
+# Where your cleaned historical data for gold lives (adjust if needed)
+data_root: "/home/anurag/aura_v1/data/raw"
+
+# --- Strategies ---------------------------------------------------------
+# Keep this tight: 1–3 serious strategies max for v1.
+# We start with only RSI mean reversion enabled because we KNOW this exists.
+
+strategies:
+  - name: "rsi_mean_reversion"
+    enabled: true
+    params:
+      rsi_period: 14
+      rsi_oversold: 30
+      rsi_overbought: 70
+      min_rr: 1.5                # minimum R-multiple target
+      max_hold_bars: 200         # safety cap on how long we sit in a trade
+      session_filter: "all"      # or "london_ny" if you later want to restrict
+
+  # Example placeholders for later (keep commented until you confirm exact names)
+  # - name: "ict_sweep_fvg"
+  #   enabled: false
+  #   params:
+  #     min_displacement_atr: 1.2
+  #     max_fvg_depth_atr: 0.8
+  #     min_liquidity_sweep_range_atr: 0.5
+  #     session_filter: "london_ny"
+  #
+  # - name: "trend_pullback"
+  #   enabled: false
+  #   params:
+  #     trend_ma_period: 50
+  #     pullback_ma_period: 20
+  #     max_pullback_atr: 1.5
+  #     min_trend_slope: 0.1
+
+# --- Risk configuration -------------------------------------------------
+
+risk:
+  account_currency: "USD"
+  starting_equity: 100000.0       # not critical; used for reporting
+  risk_per_trade_pct: 0.25        # 0.25% per trade (very conservative for v1)
+  max_daily_drawdown_pct: 3.0     # stop trading for the day if hit
+  max_weekly_drawdown_pct: 8.0    # and for the week if this is hit
+  max_open_positions: 3           # how many concurrent positions allowed
+  max_symbol_exposure_pct: 100.0  # since we’re gold-only in v1
+  max_total_exposure_pct: 100.0   # same reason
+  commission_per_trade: 3.0
+  slippage_bps: 1.5
+
+# --- Guardian (meta risk / kill switch) --------------------------------
+
+guardian:
+  max_intraday_drawdown_pct: 3.0      # ties to max_daily_drawdown_pct
+  max_weekly_drawdown_pct: 8.0
+  max_strategy_drawdown_pct: 10.0     # if a single strat loses 10% from peak, auto-disable it
+  max_consecutive_losses: 6           # after 6 straight losses, cool down
+  cooling_off_minutes: 120            # sit out 2 hours after a kill event
+  max_error_rate: 0.05                # if >5% of trades error out, halt
+  min_data_quality_score: 0.9         # Cerberus-quality threshold before trading
+
+# --- Brain Advisor (ML meta layer) -------------------------------------
+
+brain:
+  enabled: true
+  mode: "size_bias"                   # "off" | "advice" | "size_bias"
+  model_path: "models/brain_gold.onnx"
+  min_confidence_for_size_up: 0.60    # only boost size when p(win) >= 0.60
+  max_size_multiplier: 1.3            # never boost size by more than 30%
+  min_size_multiplier: 0.7            # allow size cuts down to 70% on low confidence
+
+# --- Holdout window for final unseen test ------------------------------
+
+holdout:
+  # Choose a recent period that you did NOT tune on. Adjust dates to match your data.
+  start: "2024-01-01"
+  end: "2024-12-31"

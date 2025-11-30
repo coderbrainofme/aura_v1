@@ -1,0 +1,28 @@
+phase: "clinical"
+runs:
+  - symbol: "XAUUSD"
+    timeframe: "1m"
+    start: "2023-01-01T00:00:00Z"
+    end: "2023-01-05T00:00:00Z"
+    chaos_variants: 3
+    seed: 42
+  - symbol: "XAUUSD"
+    timeframe: "1m"
+    start: "2023-01-05T00:00:00Z"
+    end: "2023-01-10T00:00:00Z"
+    chaos_variants: 3
+    seed: 99
+risk:
+  starting_equity: 10000
+  risk_per_trade_pct: 0.5
+  max_daily_drawdown_pct: 5
+  max_open_positions: 3
+  max_symbol_exposure_pct: 50
+  max_total_exposure_pct: 100
+  commission_per_trade: 2.0
+  slippage_bps: 5
+guardian:
+  max_intraday_drawdown_pct: 5
+  max_strategy_drawdown_pct: 10
+  max_consecutive_losses: 5
+  cooling_off_minutes: 60

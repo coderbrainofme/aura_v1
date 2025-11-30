@@ -1,0 +1,9 @@
+default:
+  rsi_period: 14
+  atr_period: 14
+  ema_fast: 21
+  ema_slow: 55
+  compression_window: 20
+  volume_window: 20
+  killzone_london: [7, 10]      # UTC hours
+  killzone_newyork: [13, 16]    # UTC hours
